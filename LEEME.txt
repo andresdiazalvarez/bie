@@ -1,5 +1,8 @@
 BIE Online
 
+Este paquete ya está configurado para bie-online-prueba. Si la tabla y el
+usuario ya aparecen en Supabase, puedes continuar desde el paso 3.
+
 1. Crea un proyecto en https://supabase.com/dashboard. En SQL Editor ejecuta
    el contenido de supabase.sql. En Authentication > Users crea y confirma
    tu usuario de correo y contraseña. Usa esa cuenta en ambos dispositivos.
