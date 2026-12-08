@@ -1,0 +1,22 @@
+BIE Online
+
+1. Crea un proyecto en https://supabase.com/dashboard. En SQL Editor ejecuta
+   el contenido de supabase.sql. En Authentication > Users crea y confirma
+   tu usuario de correo y contraseña. Usa esa cuenta en ambos dispositivos.
+2. Desde Connect o Project Settings, obtén la URL del proyecto y la clave
+   pública que comienza por sb_publishable_. Pon ambos valores entre las
+   comillas de online-config.js. Mantén las claves privadas fuera de GitHub.
+3. En GitHub crea un repositorio aparte, por ejemplo bie-online. Sube los
+   archivos extraídos del ZIP a la raíz del repositorio. En Settings > Pages
+   selecciona Deploy from a branch, rama main y carpeta /(root).
+4. Abre el enlace que muestra GitHub Pages en ambos dispositivos e inicia
+   sesión con la misma cuenta. Puedes crear proyectos, guardar cambios,
+   cambiar sus nombres, borrarlos y descargarlos en Excel.
+
+Para llevar un trabajo de la BIE original a la online, descarga el Excel
+desde la original y usa Importar Excel dentro de un proyecto nuevo.
+
+Los cambios guardados aparecen al abrir el proyecto o al actualizarse el
+listado (cada 12 segundos). Si ambos dispositivos cambian la misma ficha,
+se conserva el primer guardado y se avisa al segundo. BIE Online requiere
+conexión para guardar y acceder a los proyectos.

@@ -1,6 +1,6 @@
 {
-  "name": "BIE",
-  "short_name": "BIE",
+  "name": "BIE Online",
+  "short_name": "BIE Online",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3f0eb",
