@@ -1,3 +1,6 @@
+const DB_NAME = "bie-db-v1";
+const DB_VERSION = 1;
+const STORE_NAME = "state";
 const CHECKLIST_TEMPLATE_URL = "./checklist-bie.xlsx";
 
 const defectOptions = [
@@ -368,9 +371,51 @@ function importAppExportRows(workbook, sheet) {
   return imported;
 }
 
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE_NAME);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function readState() {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const request = tx.objectStore(STORE_NAME).get("records");
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function writeState(value) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(value, "records");
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function loadRecords() {
+  try {
+    const saved = await readState();
+    if (Array.isArray(saved)) {
+      records = saved.map(cleanRecord);
+      return;
+    }
+  } catch {}
+  records = (window.INITIAL_BIE_LISTADOS || []).map(cleanRecord);
+  await saveRecords();
+}
+
 async function saveRecords() {
-  records = await saveOnlineRecords(records.map(cleanRecord));
+  records = records.map(cleanRecord);
   updateStats();
+  await writeState(records);
 }
 
 function updateStats() {
@@ -439,11 +484,6 @@ function filteredRecords() {
   return rows;
 }
 
-function escapeCell(value) {
-  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  return safeText(value).replace(/[&<>"']/g, (character) => entities[character]);
-}
-
 function renderTable() {
   const body = $("recordsBody");
   const rows = filteredRecords();
@@ -454,50 +494,50 @@ function renderTable() {
   }
   for (const record of rows) {
     const defects = record.defectos.length ? record.defectos.join(" / ") : "-";
-    const photo1 = record.photos[0] ? `<img class="tablePhoto" src="${escapeCell(record.photos[0])}" alt="Foto 1">` : `<span class="noPhoto">—</span>`;
-    const photo2 = record.photos[1] ? `<img class="tablePhoto" src="${escapeCell(record.photos[1])}" alt="Foto 2">` : `<span class="noPhoto">—</span>`;
+    const photo1 = record.photos[0] ? `<img class="tablePhoto" src="${record.photos[0]}" alt="Foto 1">` : `<span class="noPhoto">—</span>`;
+    const photo2 = record.photos[1] ? `<img class="tablePhoto" src="${record.photos[1]}" alt="Foto 2">` : `<span class="noPhoto">—</span>`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${photo1}</td>
       <td>${photo2}</td>
-      <td><button class="editBtn" type="button" data-edit="${escapeCell(record.id)}">Ver / corregir</button></td>
+      <td><button class="editBtn" type="button" data-edit="${record.id}">Ver / corregir</button></td>
       <td>
         <button
           class="seenToggle ${record.visto ? "isSeen" : "isPending"}"
           type="button"
-          data-toggle-seen="${escapeCell(record.id)}"
+          data-toggle-seen="${record.id}"
           aria-pressed="${record.visto}"
           aria-label="Marcar registro como ${record.visto ? "no visto" : "visto"}"
           title="Pulsa para marcar como ${record.visto ? "no visto" : "visto"}"
         >${record.visto ? "Sí" : "No"}</button>
       </td>
-      <td>${escapeCell(record.cliente) || "-"}</td>
-      <td>${escapeCell(record.edificio) || "-"}</td>
-      <td><strong>${escapeCell(record.cantidad) || "-"}</strong></td>
-      <td>${escapeCell(record.ubicacion) || "-"}</td>
-      <td>${escapeCell(record.modelo) || "-"}</td>
-      <td>${escapeCell(record.fabricanteMarca) || "-"}</td>
-      <td>${escapeCell(record.numeroSerie) || "-"}</td>
-      <td>${escapeCell(record.fechaFabricacion) || "-"}</td>
-      <td>${escapeCell(record.fechaProximoRetimbrado) || "-"}</td>
-      <td>${escapeCell(record.operacionesRealizadas) || "-"}</td>
-      <td>${escapeCell(record.cadu20A) || "-"}</td>
-      <td>${escapeCell(record.tipoRevision) || "-"}</td>
-      <td>${escapeCell(record.estadoEquipo) || "-"}</td>
-      <td>${escapeCell(record.observaciones) || "-"}</td>
-      <td>${escapeCell(record.senal) || "-"}</td>
-      <td>${escapeCell(defects)}</td>
+      <td>${safeText(record.cliente) || "-"}</td>
+      <td>${safeText(record.edificio) || "-"}</td>
+      <td><strong>${safeText(record.cantidad) || "-"}</strong></td>
+      <td>${safeText(record.ubicacion) || "-"}</td>
+      <td>${safeText(record.modelo) || "-"}</td>
+      <td>${safeText(record.fabricanteMarca) || "-"}</td>
+      <td>${safeText(record.numeroSerie) || "-"}</td>
+      <td>${safeText(record.fechaFabricacion) || "-"}</td>
+      <td>${safeText(record.fechaProximoRetimbrado) || "-"}</td>
+      <td>${safeText(record.operacionesRealizadas) || "-"}</td>
+      <td>${safeText(record.cadu20A) || "-"}</td>
+      <td>${safeText(record.tipoRevision) || "-"}</td>
+      <td>${safeText(record.estadoEquipo) || "-"}</td>
+      <td>${safeText(record.observaciones) || "-"}</td>
+      <td>${safeText(record.senal) || "-"}</td>
+      <td>${defects}</td>
     `;
     body.appendChild(tr);
   }
   body.querySelectorAll("[data-toggle-seen]").forEach((button) => {
-    button.addEventListener("click", () => onlineAction(async () => {
+    button.addEventListener("click", async () => {
       const record = records.find((item) => item.id === button.dataset.toggleSeen);
       if (!record) return;
       record.visto = !record.visto;
       await saveRecords();
       renderTable();
-    }));
+    });
   });
   body.querySelectorAll("[data-edit]").forEach((button) => {
     button.addEventListener("click", () => openForm(button.dataset.edit));
@@ -897,7 +937,7 @@ async function downloadExcel() {
   const blob = new Blob([await workbook.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${activeProject.name.replace(/[<>:"/\\|?*]/g, "_")}.xlsx`;
+  a.download = `BIE_${new Date().toISOString().slice(0, 10)}.xlsx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -1125,23 +1165,21 @@ function bindEvents() {
   $("openListBtn").addEventListener("click", () => showView("list"));
   $("newRecordBtn").addEventListener("click", () => openForm());
   $("newRecordFromListBtn").addEventListener("click", () => openForm());
-  $("downloadExcelBtn").addEventListener("click", downloadOnlineProject);
-  $("downloadExcelFromTableBtn").addEventListener("click", downloadOnlineProject);
+  $("downloadExcelBtn").addEventListener("click", downloadExcel);
+  $("downloadExcelFromTableBtn").addEventListener("click", downloadExcel);
   $("downloadCorrectivasBtn").addEventListener("click", downloadCorrectivas);
   $("downloadChecklistBtn").addEventListener("click", downloadChecklist);
-  $("deleteAllBtn").addEventListener("click", () => onlineAction(deleteAllRecords));
-  $("deleteAllFromTableBtn").addEventListener("click", () => onlineAction(deleteAllRecords));
-  $("viewTableFromFormBtn").addEventListener("click", () => leaveForm("list"));
+  $("deleteAllBtn").addEventListener("click", deleteAllRecords);
+  $("deleteAllFromTableBtn").addEventListener("click", deleteAllRecords);
+  $("viewTableFromFormBtn").addEventListener("click", () => showView("list"));
   $("importExcelBtn").addEventListener("click", () => $("importExcelInput").click());
   $("importExcelInput").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
       $("importStatus").textContent = "Importando Excel...";
-      await onlineAction(async () => {
-        await importExcelFile(file);
-        renderTable();
-      });
+      await importExcelFile(file);
+      renderTable();
     } catch (error) {
       console.error(error);
       $("importStatus").textContent = "No se ha podido importar el Excel.";
@@ -1158,7 +1196,7 @@ function bindEvents() {
     button.disabled = true;
     $("mergeStatus").textContent = `Uniendo ${files.length} Excel...`;
     try {
-      await onlineAction(() => mergeExcelFiles(files));
+      await mergeExcelFiles(files);
     } catch (error) {
       console.error(error);
       $("mergeStatus").textContent = "No se han podido unir los Excel.";
@@ -1172,17 +1210,14 @@ function bindEvents() {
     $(id).addEventListener("input", renderTable);
     $(id).addEventListener("change", renderTable);
   });
-  $("recordForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    return onlineAction(() => saveForm(event));
-  });
+  $("recordForm").addEventListener("submit", saveForm);
   $("fechaFabricacion").addEventListener("change", () => {
     if ($("fechaFabricacion").value) $("fechaFabricacionManual").value = "";
   });
   $("fechaFabricacionManual").addEventListener("input", () => {
     if ($("fechaFabricacionManual").value.trim()) $("fechaFabricacion").value = "";
   });
-  $("deleteBtn").addEventListener("click", () => onlineAction(deleteCurrent));
+  $("deleteBtn").addEventListener("click", deleteCurrent);
   [0, 1, 2, 3].forEach((index) => {
     $(`photoInput${index + 1}`).addEventListener("change", async (event) => {
       const file = event.target.files?.[0];
@@ -1197,6 +1232,18 @@ function bindEvents() {
     });
     $(`deletePhoto${index + 1}`).addEventListener("click", () => setPhotoPreview(index, ""));
   });
-  document.querySelectorAll("[data-back]").forEach((button) => button.addEventListener("click", () => leaveForm(button.dataset.back)));
+  document.querySelectorAll("[data-back]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.back)));
 }
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+async function init() {
+  fillYearLists();
+  await loadRecords();
+  bindEvents();
+  updateStats();
+}
+
+init();

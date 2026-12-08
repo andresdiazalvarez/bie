@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#93c5fd" />
-    <title>BIE Online</title>
+    <title>BIE</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -12,32 +12,15 @@
     <header class="topbar">
       <div class="brand">
         <img src="icon.svg" alt="" />
-        <span>BIE Online</span>
+        <span>BIE</span>
       </div>
     </header>
 
     <main>
-      <section class="onlinePanel" aria-label="Proyectos">
-        <h1>Proyectos</h1>
-        <p id="onlineStatus" role="status"></p>
-        <form id="loginForm" class="onlineControls hidden">
-          <label>Correo electrónico<input name="email" type="email" autocomplete="username" required /></label>
-          <label>Contraseña<input name="password" type="password" autocomplete="current-password" required /></label>
-          <button class="primary">Iniciar sesión</button>
-        </form>
-        <div id="projectControls" class="onlineControls hidden">
-          <label>Proyecto<select id="projectSelect"></select></label>
-          <button id="createProject" type="button" class="secondary">Nuevo proyecto</button>
-          <button id="logout" type="button" class="secondary">Cerrar sesión</button>
-          <form id="projectNameForm" class="onlineControls hidden">
-            <label>Nombre del proyecto<input id="projectName" maxlength="120" required /></label>
-            <button class="primary">Guardar nombre</button>
-            <button id="deleteProject" type="button" class="danger">Borrar proyecto</button>
-          </form>
-        </div>
-      </section>
-      <div id="projectWorkspace" class="hidden">
-      <section id="homeView">
+      <section id="homeView" class="hero">
+        <p class="kicker">CONTROL DE BIE</p>
+        <h1>Listado, fotos e importación.</h1>
+        <p class="subtitle">Importa Excel manteniendo repetidos, corrige datos, guarda fotos y descarga todo junto.</p>
 
         <div class="card">
           <button id="deleteAllBtn" class="danger">Eliminar registros existentes</button>
@@ -273,12 +256,10 @@
           </div>
         </form>
       </section>
-      </div>
     </main>
 
     <script src="exceljs.min.js"></script>
-    <script src="online-config.js"></script>
+    <script src="seed-data.js"></script>
     <script src="app.js"></script>
-    <script src="online.js"></script>
   </body>
 </html>

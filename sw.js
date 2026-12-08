@@ -1,4 +1,4 @@
-const CACHE_NAME = "bie-v25-syco-rojo";
+const CACHE_NAME = "bie-v26-importacion-xlsx";
 const ASSETS = [
   "./",
   "./index.html",

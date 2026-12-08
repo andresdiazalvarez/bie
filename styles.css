@@ -434,9 +434,3 @@ label {
     grid-template-columns: 1fr;
   }
 }
-.onlinePanel { margin-bottom: 20px; }
-.onlinePanel h1 { font-size: 32px; letter-spacing: 0; }
-.onlineControls { display: grid; gap: 10px; }
-.onlineControls.hidden { display: none; }
-#onlineStatus { min-height: 1.4em; overflow-wrap: anywhere; }
-#projectSelect, #projectName { min-width: 0; }
