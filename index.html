@@ -40,6 +40,8 @@
           <p id="mergeStatus" class="importStatus"></p>
           <button id="newRecordBtn" class="secondary">Meter dato nuevo</button>
           <button id="downloadExcelBtn" class="secondary">Descargar Excel</button>
+          <button id="sendOnlineBtn" type="button" class="primary">Enviar a BIE Online</button>
+          <button id="receiveOnlineBtn" type="button" class="secondary">Traer de BIE Online</button>
           <button id="downloadCorrectivasBtn" class="secondary grayButton">Correctivas</button>
           <button id="downloadChecklistBtn" class="secondary grayButton">Checklist</button>
         </div>
@@ -258,8 +260,30 @@
       </section>
     </main>
 
+    <dialog id="sendOnlineDialog" class="online-transfer" aria-labelledby="sendOnlineTitle">
+      <h2 id="sendOnlineTitle">Enviar a BIE Online</h2>
+      <p id="sendOnlineStatus" role="status"></p>
+      <form id="sendOnlineLogin">
+        <label>Correo electrónico<input name="email" type="email" autocomplete="username" required /></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="primary">Iniciar sesión</button>
+      </form>
+      <form id="sendOnlineDestination" class="hidden">
+        <label><span id="sendOnlineProjectLabel">Proyecto de destino</span><select id="sendOnlineProject" required></select></label>
+        <label id="sendOnlineNameLabel" class="hidden">Nombre del proyecto<input id="sendOnlineName" maxlength="120" disabled /></label>
+        <label id="receiveOnlineModeLabel" class="hidden">Campos de fichas ya guardadas
+          <select id="receiveOnlineMode">
+            <option value="fill">Rellenar solo los campos vacíos</option>
+            <option value="update">Aplicar los valores de BIE Online</option>
+          </select>
+        </label>
+        <button id="sendOnlineSubmit" class="primary">Enviar fichas y fotos</button>
+      </form>
+      <button id="sendOnlineClose" type="button" class="secondary">Cerrar</button>
+    </dialog>
     <script src="exceljs.min.js"></script>
     <script src="seed-data.js"></script>
     <script src="app.js"></script>
+    <script src="send-online.js"></script>
   </body>
 </html>

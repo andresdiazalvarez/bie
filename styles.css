@@ -434,3 +434,16 @@ label {
     grid-template-columns: 1fr;
   }
 }
+.online-transfer {
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+.online-transfer::backdrop { background: rgb(0 0 0 / 45%); }
+.online-transfer h2 { font-size: 24px; letter-spacing: 0; }
+.online-transfer form { display: grid; gap: 12px; margin-bottom: 12px; }
+.online-transfer input, .online-transfer select { min-width: 0; }
+.online-transfer p { overflow-wrap: anywhere; }

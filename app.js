@@ -484,6 +484,11 @@ function filteredRecords() {
   return rows;
 }
 
+function escapeCell(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return safeText(value).replace(/[&<>"']/g, (character) => entities[character]);
+}
+
 function renderTable() {
   const body = $("recordsBody");
   const rows = filteredRecords();
@@ -494,39 +499,39 @@ function renderTable() {
   }
   for (const record of rows) {
     const defects = record.defectos.length ? record.defectos.join(" / ") : "-";
-    const photo1 = record.photos[0] ? `<img class="tablePhoto" src="${record.photos[0]}" alt="Foto 1">` : `<span class="noPhoto">—</span>`;
-    const photo2 = record.photos[1] ? `<img class="tablePhoto" src="${record.photos[1]}" alt="Foto 2">` : `<span class="noPhoto">—</span>`;
+    const photo1 = record.photos[0] ? `<img class="tablePhoto" src="${escapeCell(record.photos[0])}" alt="Foto 1">` : `<span class="noPhoto">—</span>`;
+    const photo2 = record.photos[1] ? `<img class="tablePhoto" src="${escapeCell(record.photos[1])}" alt="Foto 2">` : `<span class="noPhoto">—</span>`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${photo1}</td>
       <td>${photo2}</td>
-      <td><button class="editBtn" type="button" data-edit="${record.id}">Ver / corregir</button></td>
+      <td><button class="editBtn" type="button" data-edit="${escapeCell(record.id)}">Ver / corregir</button></td>
       <td>
         <button
           class="seenToggle ${record.visto ? "isSeen" : "isPending"}"
           type="button"
-          data-toggle-seen="${record.id}"
+          data-toggle-seen="${escapeCell(record.id)}"
           aria-pressed="${record.visto}"
           aria-label="Marcar registro como ${record.visto ? "no visto" : "visto"}"
           title="Pulsa para marcar como ${record.visto ? "no visto" : "visto"}"
         >${record.visto ? "Sí" : "No"}</button>
       </td>
-      <td>${safeText(record.cliente) || "-"}</td>
-      <td>${safeText(record.edificio) || "-"}</td>
-      <td><strong>${safeText(record.cantidad) || "-"}</strong></td>
-      <td>${safeText(record.ubicacion) || "-"}</td>
-      <td>${safeText(record.modelo) || "-"}</td>
-      <td>${safeText(record.fabricanteMarca) || "-"}</td>
-      <td>${safeText(record.numeroSerie) || "-"}</td>
-      <td>${safeText(record.fechaFabricacion) || "-"}</td>
-      <td>${safeText(record.fechaProximoRetimbrado) || "-"}</td>
-      <td>${safeText(record.operacionesRealizadas) || "-"}</td>
-      <td>${safeText(record.cadu20A) || "-"}</td>
-      <td>${safeText(record.tipoRevision) || "-"}</td>
-      <td>${safeText(record.estadoEquipo) || "-"}</td>
-      <td>${safeText(record.observaciones) || "-"}</td>
-      <td>${safeText(record.senal) || "-"}</td>
-      <td>${defects}</td>
+      <td>${escapeCell(record.cliente) || "-"}</td>
+      <td>${escapeCell(record.edificio) || "-"}</td>
+      <td><strong>${escapeCell(record.cantidad) || "-"}</strong></td>
+      <td>${escapeCell(record.ubicacion) || "-"}</td>
+      <td>${escapeCell(record.modelo) || "-"}</td>
+      <td>${escapeCell(record.fabricanteMarca) || "-"}</td>
+      <td>${escapeCell(record.numeroSerie) || "-"}</td>
+      <td>${escapeCell(record.fechaFabricacion) || "-"}</td>
+      <td>${escapeCell(record.fechaProximoRetimbrado) || "-"}</td>
+      <td>${escapeCell(record.operacionesRealizadas) || "-"}</td>
+      <td>${escapeCell(record.cadu20A) || "-"}</td>
+      <td>${escapeCell(record.tipoRevision) || "-"}</td>
+      <td>${escapeCell(record.estadoEquipo) || "-"}</td>
+      <td>${escapeCell(record.observaciones) || "-"}</td>
+      <td>${escapeCell(record.senal) || "-"}</td>
+      <td>${escapeCell(defects)}</td>
     `;
     body.appendChild(tr);
   }
