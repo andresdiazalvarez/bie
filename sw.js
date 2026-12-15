@@ -1,4 +1,4 @@
-const CACHE_NAME = "bie-v29-salmon";
+const CACHE_NAME = "bie-v30-icono-bie";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const ASSETS = [
   "./send-online.js",
   "./seed-data.js",
   "./manifest.webmanifest",
-  "./icon.svg",
+  "./icon-bie.svg",
   "./exceljs.min.js",
   "./checklist-bie.xlsx"
 ];
